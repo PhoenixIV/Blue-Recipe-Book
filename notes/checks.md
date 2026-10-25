@@ -92,7 +92,7 @@ Start the game with `-Dbluerecipebook.devToggle=true` for the swap, feed, and de
 
 ## Development controls
 
-- [ ] With the dev property, Unlock grants recipes through the server. Reset takes them and leaves `unlock-order.txt`, `strict-order.txt`, `held-items.txt`, and `waiting-toasts.txt` empty. Options opens the config screen. The file is `config/bluerecipebook.json`.
+- [ ] With the dev property, Unlock grants recipes through the server. Reset takes them and leaves `unlock-order.txt`, `strict-order.txt`, `held-items.txt`, and `waiting-toasts.txt` empty. The screen stays open. Each occupied player-inventory slot in that menu is picked up and put back, and recipes for those items come back. On a crafting table that is the main inventory and the hotbar. On the survival inventory it includes armor and the offhand too. Options opens the config screen. The file is `config/bluerecipebook.json`.
 - [ ] Start without the dev property. Unlock, Reset, and Options are absent.
 
 ## Development feed

@@ -1,5 +1,6 @@
 package dev.bluerecipebook.client.screen;
 
+import dev.architectury.event.events.client.ClientTickEvent;
 import dev.bluerecipebook.client.BookSettings;
 import dev.bluerecipebook.client.BookSettingsScreen;
 import dev.bluerecipebook.client.DevBooks;
@@ -11,6 +12,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.Slot;
 
 /** Corner buttons registered only when dev mode is enabled ({@code -Dbluerecipebook.devToggle=true} is set). */
 public final class DevCorner {
@@ -23,6 +27,14 @@ public final class DevCorner {
     private static final int FEED_WIDTH = 44;
     private static final int RESET_WIDTH = 52;
     private static final int OPTIONS_WIDTH = 60;
+    /**
+     * A click sooner grants recipes that the queued take and revoke then remove.
+     * Those commands can sit a few ticks.
+     */
+    private static final int REPORT_DELAY_TICKS = 8;
+
+    /** Negative means nothing is waiting. */
+    private static int reportCountdown = -1;
 
     private Button swap;
     private Button filter;
@@ -30,6 +42,11 @@ public final class DevCorner {
     private Button reset;
     private Button options;
     private Button feed;
+
+    /** Registers the ticker that grants recipes again for items still held after Reset. Call it only in dev mode. */
+    public static void register() {
+        ClientTickEvent.CLIENT_PRE.register(minecraft -> tick());
+    }
 
     public void prepare(BookHost host, BlueBook book) {
         if (!DevBooks.enabled()) {
@@ -101,7 +118,8 @@ public final class DevCorner {
     }
 
     private static void resetAll() {
-        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientPacketListener connection = minecraft.getConnection();
         if (connection != null) {
             connection.sendCommand("recipe take @s *");
             connection.sendCommand("advancement revoke @s from minecraft:recipes/root");
@@ -109,6 +127,50 @@ public final class DevCorner {
         // Empty the files now. The remove packets arrive later, and a leftover id still sorts as discovered.
         DiscoveryOrder.clear();
         StrictDiscovery.clear();
+        reportCountdown = REPORT_DELAY_TICKS;
+    }
+
+    private static void tick() {
+        if (reportCountdown < 0) {
+            return;
+        }
+        if (Minecraft.getInstance().getConnection() == null) {
+            reportCountdown = -1;
+            return;
+        }
+        if (--reportCountdown > 0) {
+            return;
+        }
+        reportCountdown = -1;
+        pickupHeldSlots(Minecraft.getInstance());
+    }
+
+    /**
+     * Grants recipes again for stacks still in the open menu.
+     * Vanilla reports a slot only when its stack changes, so a stack that never moved stays revoked.
+     * Does nothing when the cursor holds a stack.
+     */
+    private static void pickupHeldSlots(Minecraft minecraft) {
+        if (minecraft.player == null || minecraft.gameMode == null) {
+            return;
+        }
+        AbstractContainerMenu menu = minecraft.player.containerMenu;
+        if (!menu.getCarried().isEmpty()) {
+            return;
+        }
+        for (int index = 0; index < menu.slots.size(); index++) {
+            Slot slot = menu.slots.get(index);
+            // The craft grid and the result are not the player inventory, and only that inventory retriggers recipes.
+            if (slot.container != minecraft.player.getInventory() || slot.getItem().isEmpty()) {
+                continue;
+            }
+            // The second pickup puts the stack back.
+            minecraft.gameMode.handleInventoryMouseClick(menu.containerId, index, 0, ClickType.PICKUP, minecraft.player);
+            minecraft.gameMode.handleInventoryMouseClick(menu.containerId, index, 0, ClickType.PICKUP, minecraft.player);
+            if (!menu.getCarried().isEmpty()) {
+                return;
+            }
+        }
     }
 
     private static void toggleRevealAllRecipes() {

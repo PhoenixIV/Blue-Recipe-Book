@@ -4,6 +4,7 @@ import dev.architectury.event.events.client.ClientRecipeUpdateEvent;
 import dev.architectury.event.events.client.ClientTickEvent;
 import dev.bluerecipebook.client.book.NewArrivals;
 import dev.bluerecipebook.client.dev.DevFeed;
+import dev.bluerecipebook.client.screen.DevCorner;
 import dev.bluerecipebook.client.index.RecipeIndex;
 import dev.bluerecipebook.client.strict.StrictDiscovery;
 
@@ -19,6 +20,7 @@ public final class BlueRecipeBookClient {
         ClientTickEvent.CLIENT_PRE.register(minecraft -> NewArrivals.tick());
         if (DevBooks.enabled()) {
             DevFeed.register();
+            DevCorner.register();
         }
     }
 }

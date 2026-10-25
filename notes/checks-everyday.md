@@ -45,5 +45,5 @@ Start with `-Dbluerecipebook.devToggle=true` for the swap, the feed, and Unlock,
 ## Development
 
 - [ ] The corner button swaps to the vanilla book and back, open or closed with the blue book. Both stay loaded, and the blue panel uses the vanilla book texture. The search box still accepts typing afterward.
-- [ ] Unlock grants recipes through the server. Reset takes them and leaves the discovery files empty. Options opens the config screen, and the file is `config/bluerecipebook.json`.
+- [ ] Unlock grants recipes through the server. Reset takes them and leaves the discovery files empty. The screen stays open. Occupied player-inventory slots in that menu are picked up and put back, and recipes for those items come back. A crafting table covers the main inventory and the hotbar. The survival inventory also covers armor and the offhand. Options opens the config screen, and the file is `config/bluerecipebook.json`.
 - [ ] Feed opens its list. Click any one sequence and let it run. Start another before it finishes: the first stops and the second runs. Escape closes the list.
