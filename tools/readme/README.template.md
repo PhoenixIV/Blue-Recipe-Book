@@ -80,6 +80,16 @@ Requires:<br>
 
 > [!WARNING]
 >
+> **This project is currently unmaintained.**
+>
+> It turned out Oliver clearly plans to publicly release his recipe book mod. I did not hear back from him about my offer to work on it together, so for now I abandon this project. No need to be a fifth wheel. Or a "third", considering [MaestroNek  also maintains something](https://github.com/MaestroNek/Mod-Recipe-Book).
+>
+> Feel free to get in touch.
+
+<br>
+
+> [!WARNING]
+>
 > **This project is in alpha.**
 >
 > It does not have recipe screens for mods such as Create yet, and it only opens on the crafting grid. More coming soon. See [Roadmap](#roadmap)
